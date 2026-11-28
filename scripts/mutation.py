@@ -31,6 +31,9 @@ TARGETS: dict[str, list[str]] = {
     "engine": [
         "test_engine.py",
         "test_respelled_paths.py",
+        "test_file_name_spellings.py",
+        "test_no_shell_syntax.py",
+        "test_ip_spellings.py",
         "test_email_encoded_words.py",
         "test_conditions.py",
         "test_nested_arguments.py",
@@ -161,6 +164,7 @@ TARGETS: dict[str, list[str]] = {
         "test_mcp_proxy_request_ids.py",
         "test_mcp_proxy_startup.py",
         "test_mcp_proxy_stuck_server.py",
+        "test_mcp_proxy_config_warnings.py",
     ],
     "approvals_cli": [
         "test_approvals_cli.py",
@@ -187,6 +191,8 @@ EXEMPT: dict[str, str] = {
     "test_benchmark_script.py": "tests scripts/benchmark.py",
     "test_typescript_client.py": "tests examples/typescript/warden-client.ts",
     "test_check.py": "check isn't a target",
+    "test_check_formats.py": "check isn't a target",
+    "test_check_risky_allows.py": "check isn't a target",
     "test_deep_nesting.py": "one parser limit across many modules, not their logic",
     "test_default_policy.py": "tests the shipped policy file",
     "test_demo.py": "tests the demo",
