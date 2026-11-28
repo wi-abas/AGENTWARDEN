@@ -394,4 +394,8 @@ against) and how to report a vulnerability, and [CONTRIBUTING.md](https://github
 
 ## License
 
-[MIT](https://github.com/wi-abas/AGENTWARDEN/blob/main/LICENSE)
+[PolyForm Noncommercial 1.0.0](https://github.com/wi-abas/AGENTWARDEN/blob/main/LICENSE): free for
+personal, research, hobby and other noncommercial use, and for charities, schools, public research and
+government. Any commercial use needs a separate license from the author.
+
+Versions released before this change stay under the MIT license they were published with.

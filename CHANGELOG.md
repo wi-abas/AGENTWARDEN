@@ -5,6 +5,9 @@
 Upgrading: `warden serve` now needs `--agents` (or `--no-auth` on purpose), and approvals
 pending from before are asked again (the `action_hash` is keyed now).
 
+License: from this version on, PolyForm Noncommercial 1.0.0 (was MIT). Earlier versions
+stay under MIT.
+
 ### Security
 - The `action_hash` is keyed (HMAC-SHA256) with a per-install secret in
   `<audit-db>.hash-key` (mode 600, created on first start). Before, a copy of the
