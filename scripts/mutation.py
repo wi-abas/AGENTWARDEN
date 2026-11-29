@@ -47,6 +47,7 @@ TARGETS: dict[str, list[str]] = {
         "test_tool_specs.py",
         "test_mutation_gaps.py",
         "test_contains.py",
+        "test_path_part_in.py",
         "test_otherwise.py",
         "test_per_agent_rules.py",
         "test_url_schemes.py",

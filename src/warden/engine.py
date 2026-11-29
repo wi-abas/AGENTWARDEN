@@ -527,6 +527,23 @@ def _holds(condition: Condition, arguments: dict[str, JsonValue]) -> bool:
             affix_test = _both_readings(affix_test, condition, op is Op.ENDSWITH)
         return _any_match(actual, [expected], condition, affix_test)
 
+    if op is Op.PATH_PART_IN:
+        if not isinstance(actual, str) or not isinstance(expected, list):
+            raise _UncheckableArgument(condition.label)
+        names = [n for n in expected if isinstance(n, str)]
+        _check_unicode(actual, condition)
+        # Only a plain path can be split into its real parts: "config//.env",
+        # "a/../.env", "config\\.env" or "%2eenv" would be read differently by the tool.
+        if _looks_like_url(actual) or not _is_clean_path(actual):
+            raise _UncheckableArgument(condition.label, _UNCLEAN_PATH)
+        if _SHORT_NAME.search(actual):
+            raise _UncheckableArgument(condition.label, _FILE_NAME_SPELLING)
+        # As written and as a file system reads it: ".env." and ".env::$DATA" are ".env".
+        same_name = _both_readings(str.__eq__, condition, drop_final_slash=False)
+        return any(
+            _any_match(part, names, condition, same_name) for part in actual.split("/") if part
+        )
+
     if op is Op.CONTAINS:
         if not isinstance(actual, str):
             raise _UncheckableArgument(condition.label)
