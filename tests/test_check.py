@@ -262,7 +262,7 @@ def blocks(op: str, arg: str, value: Any, **extra: Any) -> dict[str, Any]:
         ("contains", "x", "evil.com", ["W018"]),
         ("eq", "x", "v1.2.3", []),
         ("eq", "x", "notes.txt", []),
-        ("eq", "path", "a.evil", []),
+        ("eq", "path", "a.evil", ["W025"]),  # no W018; W025: a bare name for a path
         ("eq", "x", "evil", []),
         ("neq", "x", "evil.com", []),
     ],

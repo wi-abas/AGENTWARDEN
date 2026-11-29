@@ -297,3 +297,43 @@ def test_check_accepts_a_deny_rule(tmp_path: Path) -> None:
     report = check_policy(path)
     assert not report.errors
 
+
+@pytest.mark.parametrize(
+    ("arg", "op", "value"),
+    [
+        ("path", "eq", ".env"),
+        ("file_path", "in", ["id_rsa", ".env"]),
+        ("destination", "eq", ".env"),
+        ("targetDir", "in", [".ssh"]),
+    ],
+)
+def test_check_warns_about_a_bare_name_compared_exactly(
+    tmp_path: Path, arg: str, op: str, value: object
+) -> None:
+    rule: dict[str, Any] = {"id": "r", "tool": "read", "effect": "deny"}
+    rule["when"] = [{"arg": arg, "op": op, "value": value}]
+    path = tmp_path / "p.json"
+    path.write_text(json.dumps({"rules": [rule]}))
+    warnings = " ".join(check_policy(path).warnings)
+    assert "W025" in warnings and "path_part_in" in warnings
+
+
+@pytest.mark.parametrize(
+    ("arg", "op", "value", "effect"),
+    [
+        ("path", "eq", "/srv/.env", "deny"),  # a full path: exact on purpose
+        ("path", "eq", ".env", "allow"),  # allowing an exact name is fine
+        ("path", "startswith", "secrets", "deny"),  # not an exact comparison
+        ("recipient", "eq", "boss", "deny"),  # not a path argument
+        ("path", "in", [5], "deny"),  # numbers are not names
+        ("file", "eq", "a@b.com", "deny"),  # an email, not a file name
+    ],
+)
+def test_check_does_not_warn_otherwise(
+    tmp_path: Path, arg: str, op: str, value: object, effect: str
+) -> None:
+    rule: dict[str, Any] = {"id": "r", "tool": "read", "effect": effect}
+    rule["when"] = [{"arg": arg, "op": op, "value": value}]
+    path = tmp_path / "p.json"
+    path.write_text(json.dumps({"rules": [rule]}))
+    assert "W025" not in " ".join(check_policy(path).warnings)

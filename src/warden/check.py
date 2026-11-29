@@ -45,6 +45,9 @@ Warnings: the policy loads, but probably doesn't do what you meant:
         tool names are case-sensitive, so a rule for one never applies to the other.
 - W021  an "allow" rule caps a number (lt / lte) but sets no minimum: "amount lte 500"
         also allows -1000000000. Add "gte": 0 (or the real minimum), or a deny rule.
+- W025  a deny / require_approval rule compares a path argument with a bare file name
+        (eq / in ".env"): it only matches that exact text, not "config/.env". Use
+        path_part_in.
 
 W003 and W004 take a rule's "agents" into account: a rule for every agent can make a
 per-agent rule dead, but a per-agent deny never kills a rule for every agent.
@@ -193,6 +196,33 @@ def _risky_allow_warnings(rules: list[Rule]) -> list[str]:
     return out
 
 
+# Argument names that hold a file path (W025).
+_PATH_ARGUMENT = re.compile(r"path|file|dir|folder|source|destination|^src$|^dst$", re.I)
+
+
+def _bare_name_warnings(rules: list[Rule]) -> list[str]:
+    """W025: "deny when path eq '.env'" looks like it protects .env files, but only
+    stops the exact text ".env": "config/.env" or "/home/me/.env" pass."""
+    out = []
+    for rule in rules:
+        if rule.effect is Decision.ALLOW:
+            continue
+        for c in rule.when:
+            texts = c.value if isinstance(c.value, list) else [c.value]
+            names = [
+                t
+                for t in texts
+                if isinstance(t, str) and t and "/" not in t and "\\" not in t and "@" not in t
+            ]
+            if c.op in {Op.EQ, Op.IN} and names and _PATH_ARGUMENT.search(c.path[-1]):
+                out.append(
+                    f'W025: rule "{rule.id}" compares "{c.label}" with the bare name '
+                    f'"{names[0]}", which only matches that exact text, not "config/{names[0]}". '
+                    f'To match the name anywhere in the path, use "op": "path_part_in".'
+                )
+    return out
+
+
 def _agents_key(rule: Rule) -> frozenset[str] | None:
     return None if rule.agents is None else frozenset(rule.agents)
 
@@ -303,6 +333,7 @@ def _warnings(policy: Policy) -> list[str]:
 
     out.extend(_no_minimum_warnings(rules))
     out.extend(_risky_allow_warnings(rules))
+    out.extend(_bare_name_warnings(rules))
 
     for rule in rules:
         spec = policy.tools.get(rule.tool)
