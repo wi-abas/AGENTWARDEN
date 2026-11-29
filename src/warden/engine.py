@@ -528,6 +528,7 @@ def _holds(condition: Condition, arguments: dict[str, JsonValue]) -> bool:
         return _any_match(actual, [expected], condition, affix_test)
 
     if op is Op.PATH_PART_IN:
+        # mutation-ok: with "and", a non-text value still fails in _check_unicode (deny)
         if not isinstance(actual, str) or not isinstance(expected, list):
             raise _UncheckableArgument(condition.label)
         names = [n for n in expected if isinstance(n, str)]
@@ -539,6 +540,7 @@ def _holds(condition: Condition, arguments: dict[str, JsonValue]) -> bool:
         if _SHORT_NAME.search(actual):
             raise _UncheckableArgument(condition.label, _FILE_NAME_SPELLING)
         # As written and as a file system reads it: ".env." and ".env::$DATA" are ".env".
+        # mutation-ok: a part never holds a slash, so drop_final_slash changes nothing
         same_name = _both_readings(str.__eq__, condition, drop_final_slash=False)
         return any(
             _any_match(part, names, condition, same_name) for part in actual.split("/") if part
