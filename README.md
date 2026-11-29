@@ -86,6 +86,9 @@ refused unless you allow them in the config.
 
 Setup, config file and approvals: [docs/mcp-proxy.md](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/mcp-proxy.md).
 
+Trying it with Claude Code? [examples/claude-code/](https://github.com/wi-abas/AGENTWARDEN/blob/main/examples/claude-code/)
+has a ready policy, policy tests and a pinned proxy config for the filesystem server.
+
 ### 2. Python tools: `@guard`
 
 ```python

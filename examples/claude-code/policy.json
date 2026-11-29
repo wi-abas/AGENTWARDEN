@@ -1,0 +1,715 @@
+{
+  "$schema": "https://raw.githubusercontent.com/wi-abas/AGENTWARDEN/main/schemas/policy-v1.json",
+  "tools": {
+    "fs.list_allowed_directories": {
+      "arguments": []
+    },
+    "fs.read_text_file": {
+      "arguments": [
+        "path",
+        "head",
+        "tail"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.read_file": {
+      "arguments": [
+        "path",
+        "head",
+        "tail"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.read_media_file": {
+      "arguments": [
+        "path"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.list_directory": {
+      "arguments": [
+        "path"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.list_directory_with_sizes": {
+      "arguments": [
+        "path",
+        "sortBy"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.directory_tree": {
+      "arguments": [
+        "path",
+        "excludePatterns",
+        "depth"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.get_file_info": {
+      "arguments": [
+        "path"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.search_files": {
+      "arguments": [
+        "path",
+        "pattern",
+        "excludePatterns"
+      ],
+      "required": [
+        "path",
+        "pattern"
+      ]
+    },
+    "fs.create_directory": {
+      "arguments": [
+        "path"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "fs.write_file": {
+      "arguments": [
+        "path",
+        "content"
+      ],
+      "required": [
+        "path",
+        "content"
+      ]
+    },
+    "fs.append_file": {
+      "arguments": [
+        "path",
+        "content"
+      ],
+      "required": [
+        "path",
+        "content"
+      ]
+    },
+    "fs.edit_file": {
+      "arguments": [
+        "path",
+        "edits",
+        "dryRun"
+      ],
+      "required": [
+        "path",
+        "edits"
+      ]
+    },
+    "fs.move_file": {
+      "arguments": [
+        "source",
+        "destination"
+      ],
+      "required": [
+        "source",
+        "destination"
+      ]
+    },
+    "fs.copy_file": {
+      "arguments": [
+        "source",
+        "destination"
+      ],
+      "required": [
+        "source",
+        "destination"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "list-allowed-dirs",
+      "tool": "fs.list_allowed_directories",
+      "effect": "allow"
+    },
+    {
+      "id": "read-text-file-workspace",
+      "tool": "fs.read_text_file",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "read-file-workspace",
+      "tool": "fs.read_file",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "read-media-file-workspace",
+      "tool": "fs.read_media_file",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "list-directory-workspace",
+      "tool": "fs.list_directory",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "list-directory-with-sizes-workspace",
+      "tool": "fs.list_directory_with_sizes",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "directory-tree-workspace",
+      "tool": "fs.directory_tree",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "get-file-info-workspace",
+      "tool": "fs.get_file_info",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "search-files-workspace",
+      "tool": "fs.search_files",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "create-directory-workspace",
+      "tool": "fs.create_directory",
+      "effect": "allow",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ]
+    },
+    {
+      "id": "write-file-needs-ok",
+      "tool": "fs.write_file",
+      "effect": "require_approval",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ],
+      "message": "Changing a file needs a human to approve"
+    },
+    {
+      "id": "append-file-needs-ok",
+      "tool": "fs.append_file",
+      "effect": "require_approval",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ],
+      "message": "Changing a file needs a human to approve"
+    },
+    {
+      "id": "edit-file-needs-ok",
+      "tool": "fs.edit_file",
+      "effect": "require_approval",
+      "when": [
+        {
+          "arg": "path",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ],
+      "message": "Changing a file needs a human to approve"
+    },
+    {
+      "id": "move-file-needs-ok",
+      "tool": "fs.move_file",
+      "effect": "require_approval",
+      "when": [
+        {
+          "arg": "source",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        },
+        {
+          "arg": "destination",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ],
+      "message": "Moving or copying a file needs a human to approve"
+    },
+    {
+      "id": "copy-file-needs-ok",
+      "tool": "fs.copy_file",
+      "effect": "require_approval",
+      "when": [
+        {
+          "arg": "source",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        },
+        {
+          "arg": "destination",
+          "op": "startswith",
+          "value": "/Users/me/workspace/"
+        }
+      ],
+      "message": "Moving or copying a file needs a human to approve"
+    },
+    {
+      "id": "read-text-file-no-secrets",
+      "tool": "fs.read_text_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "read-file-no-secrets",
+      "tool": "fs.read_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "read-media-file-no-secrets",
+      "tool": "fs.read_media_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "list-directory-no-secrets",
+      "tool": "fs.list_directory",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "list-directory-with-sizes-no-secrets",
+      "tool": "fs.list_directory_with_sizes",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "directory-tree-no-secrets",
+      "tool": "fs.directory_tree",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "get-file-info-no-secrets",
+      "tool": "fs.get_file_info",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "search-files-no-secrets",
+      "tool": "fs.search_files",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "create-directory-no-secrets",
+      "tool": "fs.create_directory",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "write-file-no-secrets",
+      "tool": "fs.write_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "append-file-no-secrets",
+      "tool": "fs.append_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "edit-file-no-secrets",
+      "tool": "fs.edit_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "path",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "move-file-no-secrets-source",
+      "tool": "fs.move_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "source",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "move-file-no-secrets-destination",
+      "tool": "fs.move_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "destination",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "copy-file-no-secrets-source",
+      "tool": "fs.copy_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "source",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    },
+    {
+      "id": "copy-file-no-secrets-destination",
+      "tool": "fs.copy_file",
+      "effect": "deny",
+      "when": [
+        {
+          "arg": "destination",
+          "op": "contains",
+          "value": [
+            "/.env",
+            "/.ssh/",
+            "/.aws/",
+            "/.gnupg/",
+            "/.git/",
+            "/.netrc",
+            ".pem",
+            "id_rsa",
+            "id_ed25519"
+          ],
+          "ignore_case": true
+        }
+      ],
+      "message": "Secrets and keys are off limits"
+    }
+  ]
+}

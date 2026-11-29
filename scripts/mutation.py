@@ -190,6 +190,7 @@ EXEMPT: dict[str, str] = {
     "test_agent_example.py": "tests examples/agent.py",
     "test_benchmark_script.py": "tests scripts/benchmark.py",
     "test_typescript_client.py": "tests examples/typescript/warden-client.ts",
+    "test_claude_code_example.py": "tests examples/claude-code/",
     "test_check.py": "check isn't a target",
     "test_check_formats.py": "check isn't a target",
     "test_check_risky_allows.py": "check isn't a target",

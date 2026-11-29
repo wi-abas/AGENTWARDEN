@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `examples/claude-code/`: a starter setup for putting Warden in front of Claude Code's
+  file access (policy, policy tests, pinned filesystem server config, step-by-step README).
+
 ## v0.6.0 (2026-11-28, alpha)
 
 Upgrading: `warden serve` now needs `--agents` (or `--no-auth` on purpose), and approvals
