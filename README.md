@@ -386,7 +386,7 @@ Next, shaped by feedback from early users:
 
 1. Argument types in tool argument lists
 2. Approvals from Slack, per-person accounts
-3. HTTP transport for the MCP proxy
+3. Remote (HTTP) MCP servers in the proxy ([design proposal](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/design/mcp-http-transport.md))
 
 **Trying Warden? Please open an issue with what worked and what didn't.**
 
