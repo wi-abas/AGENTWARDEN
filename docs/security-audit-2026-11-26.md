@@ -63,4 +63,6 @@ From this review:
 - **A backup of the whole data folder holds both the database and the hash key**, which
   together still allow guessing arguments.
 - **Paths aren't resolved**: denying exactly `.env` doesn't stop `config/.env`, and
-  symlinks or hard links can't be seen from the text.
+  symlinks or hard links can't be seen from the text. (Since then: `path_part_in` matches
+  a name anywhere in the path, and `warden check` warns about the exact form, W025.
+  Symlinks and hard links are still unseen.)

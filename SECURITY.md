@@ -133,8 +133,9 @@ Assuming the agent runtime calls Warden and obeys the answer:
   `.`, `..` or empty segments (`./.env`, `a/../.env`, `a//b`) is refused, and so is one a
   file system reads differently for the rule (`.env.`, `.env::$DATA`, `.ssh/`, short names
   like `ENV~1`). But paths aren't resolved: denying exactly `.env` doesn't stop
-  `config/.env` (use `endswith "/.env"` too), and symlinks and other aliases (hard links,
-  case-insensitive disks, `\\?\` prefixes) can't be seen from the text.
+  `config/.env` (use `path_part_in` for a name anywhere in the path; `warden check` warns,
+  W025), and symlinks and other aliases (hard links, case-insensitive disks, `\\?\`
+  prefixes) can't be seen from the text.
 - **Floods without a valid token.** Invalid requests count toward a budget only with a valid
   agent token; others, and 411/413 refusals, are not rate limited.
 - **Data sent to an allowed host.** `host_in` limits where a request goes, not what it

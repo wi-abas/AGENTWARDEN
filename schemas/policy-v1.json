@@ -154,7 +154,8 @@
         "missing",
         "host_in",
         "contains",
-        "no_shell_syntax"
+        "no_shell_syntax",
+        "path_part_in"
       ],
       "title": "Op",
       "type": "string"

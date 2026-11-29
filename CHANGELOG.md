@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added
+- `path_part_in`: a condition that matches a file or folder name anywhere in a path, so a
+  deny rule for `.env` also stops `config/.env` and `/home/me/.ssh/id_rsa`. Only for
+  `deny` / `require_approval`; any path that isn't plain (`//`, `..`, backslashes,
+  `%`-escapes, URLs, `.env.`, `.env::$DATA`, `ENV~1`, hidden characters) denies.
+- `warden check` warning W025: a deny rule compares a path argument with a bare file name
+  (`eq ".env"`), which only matches that exact text.
 - `examples/claude-code/`: a starter setup for putting Warden in front of Claude Code's
   file access (policy, policy tests, pinned filesystem server config, step-by-step README).
 

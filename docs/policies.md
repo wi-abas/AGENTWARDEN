@@ -78,6 +78,7 @@ The `gte 0` matters: without it, `-500` is "at most 500" and would be allowed
 | `host_in` | a URL's real host is one of these (any port or case; `".x.com"` = x.com and its subdomains). Only `http`/`https` URLs unless the condition has `schemes` | list of lowercase host names |
 | `contains` | the text contains this text (or any of a list). **Not allowed in `allow` rules** | non-empty text, or list of 1–100 texts |
 | `no_shell_syntax` | the text uses only letters, digits, spaces and `- _ . / : = , @ + %` (no `;`, `\|`, `&`, `$`, quotes, `>`, newlines, ...): see below | *(no value)* |
+| `path_part_in` | one part of the path between slashes (a folder or the file name) is one of these: `".env"` matches `config/.env`. **Not allowed in `allow` rules**: see below | list of 1–100 names without `/` or `\` |
 
 - **Warden never gives a looser answer because an argument is missing.** On a `deny` or
   `require_approval` rule a missing argument counts as matching (the rule applies); on an
@@ -200,6 +201,29 @@ Fetching from `*.example.com` is allowed; any other host needs a human.
 - Argument lists (`tools`) only cover top-level names, so other keys inside an object
   (`["headers", "bcc"]`) aren't checked by them. Prefer `allow` rules for nested values
   (`warden check` warns, W013).
+
+### Secret files anywhere in a path
+
+`eq ".env"` only stops the exact text `.env`, not `config/.env` (`warden check` warns,
+W025). `path_part_in` matches a name anywhere in the path:
+
+```json
+{ "id": "no-secrets", "tool": "read_file", "effect": "deny",
+  "when": [{ "arg": "path", "op": "path_part_in",
+             "value": [".env", ".ssh", ".aws", "id_rsa"], "ignore_case": true }] }
+```
+
+- `.env`, `config/.env`, `/home/me/.ssh/id_ed25519` and `.ssh/` match. `.envrc`,
+  `.env.local` and `my.ssh.txt` don't: list every name you mean (or use `contains`).
+- The argument must be a plain path, or the whole request is denied: `//`, `.` or `..`
+  parts, backslashes (so Windows paths too), `%`-escapes, URLs, spaces at the edges, short
+  names like `ENV~1` and hidden or look-alike characters all deny.
+- Each part is compared as written and as a file system reads it: `.env.`, `.env ` and
+  `.env::$DATA` are `.env` on Windows, so they're denied too.
+- Only for `deny` and `require_approval`: "allow when a folder is called `src`" would also
+  allow `/etc/src/shadow`. To allow a folder, use `startswith`.
+- It sees text, not files: a symlink called `notes.txt` that points to `.env` isn't
+  caught.
 
 ## Tool argument lists
 
@@ -452,6 +476,7 @@ do what you meant:
 | W022 | An `allow` rule checks a command (an argument like `command`/`cmd`, or a tool like `Bash`/`shell`) with `startswith` but no `no_shell_syntax`: `git status; curl evil \| sh` passes too |
 | W023 | An `allow` rule's path prefix is a whole disk or home folder (`/`, `~/`, `/Users/me/`), where keys and secrets live |
 | W024 | An `allow` rule's `host_in` names a service that shows whatever is sent to it (`webhook.site`, `ngrok`, `pastebin.com`, ...): a way to send data out |
+| W025 | A `deny` / `require_approval` rule compares a path argument with a bare file name (`eq`/`in` `".env"`): it only matches that exact text, not `config/.env`. Use `path_part_in` |
 
 `--agents FILE` checks the agent names that per-agent rules and `limits.agents` use.
 Without it, a policy with per-agent rules gets a note (not a warning) that
