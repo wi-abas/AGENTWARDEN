@@ -129,9 +129,22 @@ CANT_PROVE = "can't prove Warden's identity on this connection"
 RECORD_REJECTIONS_IN_BACKGROUND = True  # mutation-ok: speed only
 
 
+OnReject = Callable[[Scope, int, str], None]
+
+
+def _ignore_rejection(scope: Scope, status: int, reason: str) -> None:
+    pass
+
+
 def _deny_response(status_code: int, reason: str) -> JSONResponse:
     body = EvaluationResult(decision=Decision.DENY, reason=reason).model_dump(mode="json")
     return JSONResponse(status_code=status_code, content=body)
+
+
+def _nothing_changed() -> JSONResponse:
+    return JSONResponse(
+        status_code=503, content={"error": "audit log unavailable, nothing changed"}
+    )
 
 
 class _BodyTooLarge(Exception):
@@ -153,7 +166,7 @@ class BodySizeLimit:
         self,
         app: ASGIApp,
         max_bytes: int = MAX_BODY_BYTES,
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.max_bytes = max_bytes
@@ -276,7 +289,7 @@ class HostCheck:
         self,
         app: ASGIApp,
         allowed: tuple[str, ...] = ALLOWED_HOSTS,
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.allowed = allowed
@@ -302,7 +315,7 @@ class CrashGuard:
     def __init__(
         self,
         app: ASGIApp,
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.on_reject = on_reject
@@ -362,7 +375,7 @@ class AnswerSigner:
         self,
         app: ASGIApp,
         key_for: Callable[[Scope], bytes | None],
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.key_for = key_for
@@ -944,7 +957,9 @@ class _Warden:
 
         def audit_first(approval: Approval, new_status: Status) -> None:
             nonlocal audited
-            self._audit_human_decision(approval, new_status)
+            # BEFORE the approval changes: if this write fails, decide() raises and the
+            # approval stays pending, so no human decision goes unrecorded.
+            self.audit_log.record_event(_decision_event(approval, new_status))
             audited = True
 
         try:
@@ -969,38 +984,20 @@ class _Warden:
                 if exc.hash_mismatch
                 else "approval already decided"
             )
-            self._record_event_safely(
-                AuditEvent.now(
-                    EventKind.APPROVAL_DECIDE_FAILED,
-                    reason,
-                    http_status=code,
-                    method=request.method,
-                    path=request.url.path,
-                    # Only keep the id if it looks like a real one.
-                    approval_id=approval_id
-                    if re.fullmatch(APPROVAL_ID_PATTERN, approval_id)
-                    else None,
-                )
-            )
+            self._decide_failed(request, code, reason, approval_id)
             return JSONResponse(status_code=code, content={"error": reason})
         except Exception as exc:
             logger.error("approval not changed, audit or save failed: %s", type(exc).__name__)
             if audited:
                 # In the audit log, but saving the approval failed: say so in the log too,
                 # so it never claims a decision that didn't take effect.
-                self._record_event_safely(
-                    AuditEvent.now(
-                        EventKind.APPROVAL_DECIDE_FAILED,
-                        "decision NOT applied (approval storage failed), nothing changed",
-                        http_status=503,
-                        method=request.method,
-                        path=request.url.path,
-                        approval_id=approval_id,  # known: the store found it
-                    )
+                self._decide_failed(
+                    request,
+                    503,
+                    "decision NOT applied (approval storage failed), nothing changed",
+                    approval_id,
                 )
-            return JSONResponse(
-                status_code=503, content={"error": "audit log unavailable, nothing changed"}
-            )
+            return _nothing_changed()
         logger.info("approval %s", status)  # never log the id or arguments
         return JSONResponse(content={"approval_id": approval_id, "status": status.value})
 
@@ -1029,42 +1026,33 @@ class _Warden:
         except DecideError as exc:
             code = 404 if exc.not_found else 409
             reason = "rejection not found" if exc.not_found else "not a rejection (nothing to lift)"
-            self._record_event_safely(
-                AuditEvent.now(
-                    EventKind.APPROVAL_DECIDE_FAILED,
-                    reason,
-                    http_status=code,
-                    method=request.method,
-                    path=request.url.path,
-                    approval_id=approval_id
-                    if re.fullmatch(APPROVAL_ID_PATTERN, approval_id)
-                    else None,
-                )
-            )
+            self._decide_failed(request, code, reason, approval_id)
             return JSONResponse(status_code=code, content={"error": reason})
         except Exception as exc:
             logger.error("rejection not lifted, audit or save failed: %s", type(exc).__name__)
             if audited:
-                self._record_event_safely(
-                    AuditEvent.now(
-                        EventKind.APPROVAL_DECIDE_FAILED,
-                        "lift NOT applied (approval storage failed), the rejection stands",
-                        http_status=503,
-                        method=request.method,
-                        path=request.url.path,
-                        approval_id=approval_id,  # known: the store found it
-                    )
+                self._decide_failed(
+                    request,
+                    503,
+                    "lift NOT applied (approval storage failed), the rejection stands",
+                    approval_id,
                 )
-            return JSONResponse(
-                status_code=503, content={"error": "audit log unavailable, nothing changed"}
-            )
+            return _nothing_changed()
         logger.info("rejection lifted")  # never log the id or arguments
         return JSONResponse(content={"approval_id": approval_id, "status": "lifted"})
 
-    def _audit_human_decision(self, approval: Approval, new_status: Status) -> None:
-        """Runs BEFORE the approval changes. If this write fails, decide() raises and
-        the approval stays pending: no human decision goes unrecorded."""
-        self.audit_log.record_event(_decision_event(approval, new_status))
+    def _decide_failed(self, request: Request, status: int, reason: str, approval_id: str) -> None:
+        """Audit a decision or lift that didn't happen. The id is kept only if it looks real."""
+        self._record_event_safely(
+            AuditEvent.now(
+                EventKind.APPROVAL_DECIDE_FAILED,
+                reason,
+                http_status=status,
+                method=request.method,
+                path=request.url.path,
+                approval_id=approval_id if re.fullmatch(APPROVAL_ID_PATTERN, approval_id) else None,
+            )
+        )
 
     def decide_group(self, body: GroupDecision, request: Request) -> JSONResponse:
         """Approve or deny several approvals of one agent and tool, all or nothing."""
@@ -1129,9 +1117,7 @@ class _Warden:
                         path=request.url.path,
                     )
                 )
-            return JSONResponse(
-                status_code=503, content={"error": "audit log unavailable, nothing changed"}
-            )
+            return _nothing_changed()
         status = Status.APPROVED if body.approve else Status.DENIED
         logger.info("group of %d approvals %s", len(decided), status)
         return JSONResponse(

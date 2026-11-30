@@ -142,8 +142,9 @@ def test_port_boundaries_accepted(raw: str, port: int) -> None:
     assert resolve(port=raw, env={}).port == port
 
 
-def test_retention_of_one_day_accepted() -> None:
-    assert resolve(retention_days="1", env={}).retention_days == 1
+@pytest.mark.parametrize("days", [1, 36500])
+def test_retention_boundaries_accepted(days: int) -> None:
+    assert resolve(retention_days=str(days), env={}).retention_days == days
 
 
 def test_symlinked_audit_db_is_a_settings_error(tmp_path: Path) -> None:
@@ -161,7 +162,3 @@ def test_huge_retention_is_refused(days: str) -> None:
         resolve(retention_days=days, env={})
     with pytest.raises(SettingsError, match="WARDEN_RETENTION_DAYS"):
         resolve(env={"WARDEN_RETENTION_DAYS": days})
-
-
-def test_longest_retention_accepted() -> None:
-    assert resolve(retention_days="36500", env={}).retention_days == 36500
