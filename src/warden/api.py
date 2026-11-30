@@ -129,6 +129,13 @@ CANT_PROVE = "can't prove Warden's identity on this connection"
 RECORD_REJECTIONS_IN_BACKGROUND = True  # mutation-ok: speed only
 
 
+OnReject = Callable[[Scope, int, str], None]
+
+
+def _ignore_rejection(scope: Scope, status: int, reason: str) -> None:
+    pass
+
+
 def _deny_response(status_code: int, reason: str) -> JSONResponse:
     body = EvaluationResult(decision=Decision.DENY, reason=reason).model_dump(mode="json")
     return JSONResponse(status_code=status_code, content=body)
@@ -153,7 +160,7 @@ class BodySizeLimit:
         self,
         app: ASGIApp,
         max_bytes: int = MAX_BODY_BYTES,
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.max_bytes = max_bytes
@@ -276,7 +283,7 @@ class HostCheck:
         self,
         app: ASGIApp,
         allowed: tuple[str, ...] = ALLOWED_HOSTS,
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.allowed = allowed
@@ -302,7 +309,7 @@ class CrashGuard:
     def __init__(
         self,
         app: ASGIApp,
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.on_reject = on_reject
@@ -362,7 +369,7 @@ class AnswerSigner:
         self,
         app: ASGIApp,
         key_for: Callable[[Scope], bytes | None],
-        on_reject: Callable[[Scope, int, str], None] = lambda scope, status, reason: None,
+        on_reject: OnReject = _ignore_rejection,
     ) -> None:
         self.app = app
         self.key_for = key_for
