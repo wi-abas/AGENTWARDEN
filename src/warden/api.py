@@ -141,6 +141,12 @@ def _deny_response(status_code: int, reason: str) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=body)
 
 
+def _nothing_changed() -> JSONResponse:
+    return JSONResponse(
+        status_code=503, content={"error": "audit log unavailable, nothing changed"}
+    )
+
+
 class _BodyTooLarge(Exception):
     """More bytes arrived than allowed, whatever the headers said."""
 
@@ -1005,9 +1011,7 @@ class _Warden:
                         approval_id=approval_id,  # known: the store found it
                     )
                 )
-            return JSONResponse(
-                status_code=503, content={"error": "audit log unavailable, nothing changed"}
-            )
+            return _nothing_changed()
         logger.info("approval %s", status)  # never log the id or arguments
         return JSONResponse(content={"approval_id": approval_id, "status": status.value})
 
@@ -1062,9 +1066,7 @@ class _Warden:
                         approval_id=approval_id,  # known: the store found it
                     )
                 )
-            return JSONResponse(
-                status_code=503, content={"error": "audit log unavailable, nothing changed"}
-            )
+            return _nothing_changed()
         logger.info("rejection lifted")  # never log the id or arguments
         return JSONResponse(content={"approval_id": approval_id, "status": "lifted"})
 
@@ -1136,9 +1138,7 @@ class _Warden:
                         path=request.url.path,
                     )
                 )
-            return JSONResponse(
-                status_code=503, content={"error": "audit log unavailable, nothing changed"}
-            )
+            return _nothing_changed()
         status = Status.APPROVED if body.approve else Status.DENIED
         logger.info("group of %d approvals %s", len(decided), status)
         return JSONResponse(
