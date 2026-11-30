@@ -151,6 +151,7 @@ def test_modified_action_after_approval_is_denied(
 
 
 def test_approval_cannot_be_used_for_a_different_tool(client: TestClient) -> None:
+    # Also: an approval never turns a deny (delete_file) into an allow.
     approval_id = get_approved(client)
     body = {"agent_id": "agent-1", "tool": "delete_file", "arguments": {"to": "boss@example.com"}}
     assert ask(client, {**body, "approval_id": approval_id})["decision"] == "deny"
@@ -198,12 +199,6 @@ def test_no_double_decision(client: TestClient) -> None:
     assert approve(client, approval_id, "deny") == 200
     assert approve(client, approval_id) == 409  # can't flip a deny into approve
     assert approve(client, approval_id, "deny") == 409
-
-
-def test_approval_never_turns_deny_into_allow(client: TestClient) -> None:
-    approval_id = get_approved(client)
-    body = {"agent_id": "agent-1", "tool": "delete_file", "arguments": {"to": "boss@example.com"}}
-    assert ask(client, {**body, "approval_id": approval_id})["decision"] == "deny"
 
 
 def test_race_two_retries_only_one_wins(store: ApprovalStore, client: TestClient) -> None:
