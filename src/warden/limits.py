@@ -48,24 +48,22 @@ class Limits(BaseModel):
         default_factory=dict, max_length=1000
     )
 
+    def _pick(self, agent_id: str, name: str, built_in: int) -> int:
+        """The agent's own value, else "default", else the built-in one."""
+        for spec in (self.agents.get(agent_id), self.default):
+            value = None if spec is None else getattr(spec, name)
+            if value is not None:
+                return int(value)
+        return built_in
+
     def requests_per_minute(self, agent_id: str) -> int:
-        own = self.agents.get(agent_id, LimitSpec()).requests_per_minute
-        fallback = self.default.requests_per_minute
-        return own or fallback or DEFAULT_REQUESTS_PER_MINUTE
+        return self._pick(agent_id, "requests_per_minute", DEFAULT_REQUESTS_PER_MINUTE)
 
     def max_pending_approvals(self, agent_id: str) -> int:
-        own = self.agents.get(agent_id, LimitSpec()).max_pending_approvals
-        if own is not None:
-            return own
-        fallback = self.default.max_pending_approvals
-        return fallback if fallback is not None else DEFAULT_MAX_PENDING_APPROVALS
+        return self._pick(agent_id, "max_pending_approvals", DEFAULT_MAX_PENDING_APPROVALS)
 
     def rejection_window_seconds(self, agent_id: str) -> int:
-        own = self.agents.get(agent_id, LimitSpec()).rejection_window_seconds
-        if own is not None:
-            return own
-        fallback = self.default.rejection_window_seconds
-        return fallback if fallback is not None else DEFAULT_REJECTION_WINDOW_SECONDS
+        return self._pick(agent_id, "rejection_window_seconds", DEFAULT_REJECTION_WINDOW_SECONDS)
 
 
 class _Bucket:
