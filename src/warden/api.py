@@ -957,7 +957,9 @@ class _Warden:
 
         def audit_first(approval: Approval, new_status: Status) -> None:
             nonlocal audited
-            self._audit_human_decision(approval, new_status)
+            # BEFORE the approval changes: if this write fails, decide() raises and the
+            # approval stays pending, so no human decision goes unrecorded.
+            self.audit_log.record_event(_decision_event(approval, new_status))
             audited = True
 
         try:
@@ -1051,11 +1053,6 @@ class _Warden:
                 approval_id=approval_id if re.fullmatch(APPROVAL_ID_PATTERN, approval_id) else None,
             )
         )
-
-    def _audit_human_decision(self, approval: Approval, new_status: Status) -> None:
-        """Runs BEFORE the approval changes. If this write fails, decide() raises and
-        the approval stays pending: no human decision goes unrecorded."""
-        self.audit_log.record_event(_decision_event(approval, new_status))
 
     def decide_group(self, body: GroupDecision, request: Request) -> JSONResponse:
         """Approve or deny several approvals of one agent and tool, all or nothing."""
