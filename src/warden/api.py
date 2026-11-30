@@ -982,34 +982,18 @@ class _Warden:
                 if exc.hash_mismatch
                 else "approval already decided"
             )
-            self._record_event_safely(
-                AuditEvent.now(
-                    EventKind.APPROVAL_DECIDE_FAILED,
-                    reason,
-                    http_status=code,
-                    method=request.method,
-                    path=request.url.path,
-                    # Only keep the id if it looks like a real one.
-                    approval_id=approval_id
-                    if re.fullmatch(APPROVAL_ID_PATTERN, approval_id)
-                    else None,
-                )
-            )
+            self._decide_failed(request, code, reason, approval_id)
             return JSONResponse(status_code=code, content={"error": reason})
         except Exception as exc:
             logger.error("approval not changed, audit or save failed: %s", type(exc).__name__)
             if audited:
                 # In the audit log, but saving the approval failed: say so in the log too,
                 # so it never claims a decision that didn't take effect.
-                self._record_event_safely(
-                    AuditEvent.now(
-                        EventKind.APPROVAL_DECIDE_FAILED,
-                        "decision NOT applied (approval storage failed), nothing changed",
-                        http_status=503,
-                        method=request.method,
-                        path=request.url.path,
-                        approval_id=approval_id,  # known: the store found it
-                    )
+                self._decide_failed(
+                    request,
+                    503,
+                    "decision NOT applied (approval storage failed), nothing changed",
+                    approval_id,
                 )
             return _nothing_changed()
         logger.info("approval %s", status)  # never log the id or arguments
@@ -1040,35 +1024,33 @@ class _Warden:
         except DecideError as exc:
             code = 404 if exc.not_found else 409
             reason = "rejection not found" if exc.not_found else "not a rejection (nothing to lift)"
-            self._record_event_safely(
-                AuditEvent.now(
-                    EventKind.APPROVAL_DECIDE_FAILED,
-                    reason,
-                    http_status=code,
-                    method=request.method,
-                    path=request.url.path,
-                    approval_id=approval_id
-                    if re.fullmatch(APPROVAL_ID_PATTERN, approval_id)
-                    else None,
-                )
-            )
+            self._decide_failed(request, code, reason, approval_id)
             return JSONResponse(status_code=code, content={"error": reason})
         except Exception as exc:
             logger.error("rejection not lifted, audit or save failed: %s", type(exc).__name__)
             if audited:
-                self._record_event_safely(
-                    AuditEvent.now(
-                        EventKind.APPROVAL_DECIDE_FAILED,
-                        "lift NOT applied (approval storage failed), the rejection stands",
-                        http_status=503,
-                        method=request.method,
-                        path=request.url.path,
-                        approval_id=approval_id,  # known: the store found it
-                    )
+                self._decide_failed(
+                    request,
+                    503,
+                    "lift NOT applied (approval storage failed), the rejection stands",
+                    approval_id,
                 )
             return _nothing_changed()
         logger.info("rejection lifted")  # never log the id or arguments
         return JSONResponse(content={"approval_id": approval_id, "status": "lifted"})
+
+    def _decide_failed(self, request: Request, status: int, reason: str, approval_id: str) -> None:
+        """Audit a decision or lift that didn't happen. The id is kept only if it looks real."""
+        self._record_event_safely(
+            AuditEvent.now(
+                EventKind.APPROVAL_DECIDE_FAILED,
+                reason,
+                http_status=status,
+                method=request.method,
+                path=request.url.path,
+                approval_id=approval_id if re.fullmatch(APPROVAL_ID_PATTERN, approval_id) else None,
+            )
+        )
 
     def _audit_human_decision(self, approval: Approval, new_status: Status) -> None:
         """Runs BEFORE the approval changes. If this write fails, decide() raises and
