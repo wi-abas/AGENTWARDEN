@@ -334,12 +334,15 @@ uv run mypy                    # type check (strict, incl. tests)
 |---|---|
 | `src/warden/models.py` | Data shapes: requests, rules, results |
 | `src/warden/engine.py` | The decision logic |
+| `src/warden/unicode_safety.py` | Which characters count as invisible (one list for every check) |
 | `src/warden/policy.py` | Loads and validates the policy file |
 | `src/warden/fingerprint.py` | Action fingerprints |
+| `src/warden/hash_key.py` | The per-install secret that keys action fingerprints |
 | `src/warden/audit.py` | Audit log (SQLite) |
 | `src/warden/audit_checkpoint.py` | Audit checkpoints (`warden audit head`, `verify --expect`) |
 | `src/warden/approvals.py` | Human approvals (persisted state, no arguments on disk) |
 | `src/warden/agents.py` | Agent tokens |
+| `src/warden/identity.py` | Warden's identity proof (`/v1/hello`), shared by server and client |
 | `src/warden/limits.py` | Per-agent rate limits and approval quotas |
 | `src/warden/limits_cli.py` | `warden limits`: show and change them |
 | `src/warden/approvals_cli.py` | `warden approvals`: review and decide pending approvals |
