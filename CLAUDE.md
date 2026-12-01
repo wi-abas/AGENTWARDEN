@@ -32,7 +32,7 @@ It is an early MVP and **not production-secure**. Never claim otherwise.
 - **Clients**: `client.py` (stdlib HTTP client, local URLs only, fails closed),
   `sdk.py` (`@guard`: freeze arguments, check, run exactly what was checked),
   `mcp_proxy.py` (`warden proxy`: stdio MCP proxy checking every `tools/call`).
-- **CLI** (`cli.py`): `serve`, `check`, `init`, `schema`, `agent`, `audit verify|head`,
+- **CLI** (`cli.py`): `serve`, `check`, `test`, `init`, `schema`, `agent`, `audit verify|head`,
   `limits`, `approvals` (`approvals_cli.py`: group decisions, all or nothing), `proxy`.
 - **Supporting modules**: `models.py` (strict, frozen Pydantic request/decision shapes),
   `policy.py` (loads the policy; any error gives an EMPTY policy, so everything is denied),
