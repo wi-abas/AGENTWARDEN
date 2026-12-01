@@ -39,7 +39,11 @@ It is an early MVP and **not production-secure**. Never claim otherwise.
   `fingerprint.py` (the SHA-256 `action_hash` that approvals are bound to), `settings.py`
   (flag, then env var, then default), `check.py` (`warden check` warnings W001…),
   `policy_tests.py` (`warden test`), `audit_checkpoint.py` (`audit head`/`--expect`),
-  `limits_cli.py`.
+  `limits_cli.py`, `hash_key.py` (the per-install secret that keys the `action_hash`,
+  `<audit-db>.hash-key`, mode 600, never silently replaced), `identity.py` (pure functions
+  for Warden's identity proof: nonce to `/v1/hello`, MACs on both answers; shared by
+  api.py and client.py), `unicode_safety.py` (`is_invisible`: the one list of invisible
+  characters used by the engine, the policy loader and the approval display).
 
 ## How one request flows
 
