@@ -357,6 +357,9 @@ uv run mypy                    # type check (strict, incl. tests)
 | `src/warden/settings.py` | Server settings (flags and environment variables) |
 | `examples/demo.py` | The 30-second demo (also run as a test) |
 | `examples/agent.py` | An agent loop guarded by Warden (also run as a test) |
+| `examples/claude-code/` | Warden in front of Claude Code's file access (policy, tests, proxy config) |
+| `examples/e2e/` | End-to-end scenario: real server, agents, proxy, approvals, restart (`run_all.sh`) |
+| `examples/typescript/` | A minimal TypeScript client with the identity proof |
 
 ## Roadmap
 
