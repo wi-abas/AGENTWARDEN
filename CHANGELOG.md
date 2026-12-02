@@ -15,6 +15,11 @@
   front of remote MCP servers (Streamable HTTP). Not implemented yet; linked from the
   roadmap.
 
+### Changed
+- Internal cleanup, no change in behaviour: `api.py` shares one helper for the 503
+  "nothing changed" answer and one for failed-decision audit events; `limits.py` looks
+  up agent, default and built-in values in one place; duplicated tests were merged.
+
 ## v0.6.0 (2026-11-28, alpha)
 
 Upgrading: `warden serve` now needs `--agents` (or `--no-auth` on purpose), and approvals
