@@ -11,6 +11,9 @@
   (`eq ".env"`), which only matches that exact text.
 - `examples/claude-code/`: a starter setup for putting Warden in front of Claude Code's
   file access (policy, policy tests, pinned filesystem server config, step-by-step README).
+- `docs/design/mcp-http-transport.md`: a design proposal for putting `warden proxy` in
+  front of remote MCP servers (Streamable HTTP). Not implemented yet; linked from the
+  roadmap.
 
 ## v0.6.0 (2026-11-28, alpha)
 
