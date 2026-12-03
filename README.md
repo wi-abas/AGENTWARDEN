@@ -261,6 +261,7 @@ directly. With an agent token, Warden first proves itself on the same connection
 - [Writing policies](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/policies.md): rules, argument conditions (incl. nested), `otherwise`, per-agent rules, tool argument lists, common patterns, rate limits, `warden check`
 - [API and operations](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/api.md): endpoints, agent tokens, approvals, audit log, settings
 - [MCP proxy](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/mcp-proxy.md): `warden proxy` for Claude Desktop, Cursor, Claude Code
+- [Command reference](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/cli.md): every `warden` command on one page
 - [Design notes](https://github.com/wi-abas/AGENTWARDEN/tree/main/docs/design): how each feature works and what it doesn't cover
 - [Security](https://github.com/wi-abas/AGENTWARDEN/blob/main/SECURITY.md): threat model, what Warden does and doesn't protect against
 - [Threat model](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/threat-model.md): attackers, defences with their tests, remaining risks
