@@ -170,6 +170,8 @@ def test_limits_and_agents_models_are_strict_and_frozen() -> None:
     with pytest.raises(ValidationError):
         Limits.model_validate({"default": {}, "agents": [("a", {})]})
     with pytest.raises(ValidationError):
+        Limits.model_validate({"agents": {b"a": {}}})  # strict: bytes are not an agent name
+    with pytest.raises(ValidationError):
         AgentEntry.model_validate({"id": b"a", "token_sha256": "0" * 64, "server_key": "1" * 64})
     with pytest.raises(ValidationError):
         AgentsFile.model_validate({"agents": [entry]})  # a list is not a tuple
