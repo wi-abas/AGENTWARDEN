@@ -32,8 +32,9 @@ is [`examples/demo-policy.json`](https://github.com/wi-abas/AGENTWARDEN/blob/mai
 ## Install in your own project
 
 Warden is **not on PyPI yet**, so install it from GitHub (the `main` branch until the
-first AGENTWARDEN release is tagged). You need Python 3.12 or newer and `git` (slim
-containers often don't have it).
+first AGENTWARDEN release is tagged). You need Python 3.12 or 3.13 and `git` (slim
+containers often don't have it). Python 3.14 isn't supported yet: 9 tests fail there
+(permission errors and very deep JSON behave differently), so it isn't tested in CI.
 
 ```sh
 uv add "agentwarden @ git+https://github.com/wi-abas/AGENTWARDEN@main"   # with uv
