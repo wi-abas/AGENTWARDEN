@@ -48,6 +48,23 @@ uv run python scripts/fuzz.py bypass -max_total_time=300
 Atheris doesn't build on macOS. When a target fails, add the input as a regression test
 first, then fix.
 
+### Mutation tests
+
+`scripts/mutation.py` plants one small bug at a time (`==` → `!=`, `<` → `<=`, `and` →
+`or`, a dropped `not`, `True` → `False`, a number off by one) and checks that some test
+catches it. A bug that survives means a
+behaviour nothing tests. It is slow, so run it for the module you changed:
+
+```sh
+uv run python scripts/mutation.py --target engine        # CI (weekly) needs 90%+
+uv run python scripts/mutation.py --target limits --max 50
+```
+
+For a survivor, add a test that fails with the bug. If a spot really can't be caught (a
+cache size, speed only), mark the line `# mutation-ok: <why>` after reviewing it. A new
+test file must be listed under its module in `TARGETS` in the script, or in `EXEMPT` with
+the reason.
+
 ## Rules
 
 - **Decisions stay deterministic.** No network, no randomness, no LLMs in the policy engine.
