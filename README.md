@@ -32,8 +32,9 @@ is [`examples/demo-policy.json`](https://github.com/wi-abas/AGENTWARDEN/blob/mai
 ## Install in your own project
 
 Warden is **not on PyPI yet**, so install it from GitHub (the `main` branch until the
-first AGENTWARDEN release is tagged). You need Python 3.12 or newer and `git` (slim
-containers often don't have it).
+first AGENTWARDEN release is tagged). You need Python 3.12 or 3.13 and `git` (slim
+containers often don't have it). Python 3.14 isn't supported yet: 9 tests fail there
+(permission errors and very deep JSON behave differently), so it isn't tested in CI.
 
 ```sh
 uv add "agentwarden @ git+https://github.com/wi-abas/AGENTWARDEN@main"   # with uv
@@ -261,6 +262,7 @@ directly. With an agent token, Warden first proves itself on the same connection
 - [Writing policies](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/policies.md): rules, argument conditions (incl. nested), `otherwise`, per-agent rules, tool argument lists, common patterns, rate limits, `warden check`
 - [API and operations](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/api.md): endpoints, agent tokens, approvals, audit log, settings
 - [MCP proxy](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/mcp-proxy.md): `warden proxy` for Claude Desktop, Cursor, Claude Code
+- [Command reference](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/cli.md): every `warden` command on one page
 - [Design notes](https://github.com/wi-abas/AGENTWARDEN/tree/main/docs/design): how each feature works and what it doesn't cover
 - [Security](https://github.com/wi-abas/AGENTWARDEN/blob/main/SECURITY.md): threat model, what Warden does and doesn't protect against
 - [Threat model](https://github.com/wi-abas/AGENTWARDEN/blob/main/docs/threat-model.md): attackers, defences with their tests, remaining risks
@@ -334,12 +336,15 @@ uv run mypy                    # type check (strict, incl. tests)
 |---|---|
 | `src/warden/models.py` | Data shapes: requests, rules, results |
 | `src/warden/engine.py` | The decision logic |
+| `src/warden/unicode_safety.py` | Which characters count as invisible (one list for every check) |
 | `src/warden/policy.py` | Loads and validates the policy file |
 | `src/warden/fingerprint.py` | Action fingerprints |
+| `src/warden/hash_key.py` | The per-install secret that keys action fingerprints |
 | `src/warden/audit.py` | Audit log (SQLite) |
 | `src/warden/audit_checkpoint.py` | Audit checkpoints (`warden audit head`, `verify --expect`) |
 | `src/warden/approvals.py` | Human approvals (persisted state, no arguments on disk) |
 | `src/warden/agents.py` | Agent tokens |
+| `src/warden/identity.py` | Warden's identity proof (`/v1/hello`), shared by server and client |
 | `src/warden/limits.py` | Per-agent rate limits and approval quotas |
 | `src/warden/limits_cli.py` | `warden limits`: show and change them |
 | `src/warden/approvals_cli.py` | `warden approvals`: review and decide pending approvals |
@@ -354,6 +359,9 @@ uv run mypy                    # type check (strict, incl. tests)
 | `src/warden/settings.py` | Server settings (flags and environment variables) |
 | `examples/demo.py` | The 30-second demo (also run as a test) |
 | `examples/agent.py` | An agent loop guarded by Warden (also run as a test) |
+| `examples/claude-code/` | Warden in front of Claude Code's file access (policy, tests, proxy config) |
+| `examples/e2e/` | End-to-end scenario: real server, agents, proxy, approvals, restart (`run_all.sh`) |
+| `examples/typescript/` | A minimal TypeScript client with the identity proof |
 
 ## Roadmap
 

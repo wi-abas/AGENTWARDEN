@@ -32,14 +32,18 @@ It is an early MVP and **not production-secure**. Never claim otherwise.
 - **Clients**: `client.py` (stdlib HTTP client, local URLs only, fails closed),
   `sdk.py` (`@guard`: freeze arguments, check, run exactly what was checked),
   `mcp_proxy.py` (`warden proxy`: stdio MCP proxy checking every `tools/call`).
-- **CLI** (`cli.py`): `serve`, `check`, `init`, `schema`, `agent`, `audit verify|head`,
+- **CLI** (`cli.py`): `serve`, `check`, `test`, `init`, `schema`, `agent`, `audit verify|head`,
   `limits`, `approvals` (`approvals_cli.py`: group decisions, all or nothing), `proxy`.
 - **Supporting modules**: `models.py` (strict, frozen Pydantic request/decision shapes),
   `policy.py` (loads the policy; any error gives an EMPTY policy, so everything is denied),
   `fingerprint.py` (the SHA-256 `action_hash` that approvals are bound to), `settings.py`
   (flag, then env var, then default), `check.py` (`warden check` warnings W001…),
   `policy_tests.py` (`warden test`), `audit_checkpoint.py` (`audit head`/`--expect`),
-  `limits_cli.py`.
+  `limits_cli.py`, `hash_key.py` (the per-install secret that keys the `action_hash`,
+  `<audit-db>.hash-key`, mode 600, never silently replaced), `identity.py` (pure functions
+  for Warden's identity proof: nonce to `/v1/hello`, MACs on both answers; shared by
+  api.py and client.py), `unicode_safety.py` (`is_invisible`: the one list of invisible
+  characters used by the engine, the policy loader and the approval display).
 
 ## How one request flows
 

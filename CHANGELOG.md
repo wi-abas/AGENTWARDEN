@@ -11,6 +11,22 @@
   (`eq ".env"`), which only matches that exact text.
 - `examples/claude-code/`: a starter setup for putting Warden in front of Claude Code's
   file access (policy, policy tests, pinned filesystem server config, step-by-step README).
+- `docs/design/mcp-http-transport.md`: a design proposal for putting `warden proxy` in
+  front of remote MCP servers (Streamable HTTP). Not implemented yet; linked from the
+  roadmap.
+- `docs/cli.md` (every `warden` command on one page), an index of the design notes
+  (`docs/design/README.md`) and of the examples (`examples/README.md`).
+- Pull request and issue templates; security reports go to private reporting.
+- Tests: a property test that the engine, the policy loader and the approval display
+  agree on every invisible character; `Limits` strict mode pinned; `unicode_safety` is
+  now a mutation-test target.
+
+### Changed
+- The README now says Python 3.12 or 3.13: on 3.14, 9 tests fail (permission errors
+  that `Path.exists()` no longer raises, a different limit for very deep JSON).
+- Internal cleanup, no change in behaviour: `api.py` shares one helper for the 503
+  "nothing changed" answer and one for failed-decision audit events; `limits.py` looks
+  up agent, default and built-in values in one place; duplicated tests were merged.
 
 ## v0.6.0 (2026-11-28, alpha)
 

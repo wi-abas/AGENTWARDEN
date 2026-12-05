@@ -107,6 +107,7 @@ TARGETS: dict[str, list[str]] = {
     "fingerprint": ["test_fingerprint.py", "test_hash_key.py"],
     "hash_key": ["test_hash_key.py"],
     "identity": ["test_identity.py", "test_identity_vectors.py"],
+    "unicode_safety": ["test_default_ignorable.py"],
     "api": [
         "test_api.py",
         "test_hardening.py",

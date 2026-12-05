@@ -12,14 +12,18 @@ import unicodedata
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 
+from warden.api import _display_safe
 from warden.approvals import ApprovalStore, Rejected
 from warden.engine import evaluate
 from warden.fingerprint import fingerprint
-from warden.models import ActionRequest, Decision, EvaluationResult, Rule
+from warden.models import ActionRequest, Condition, Decision, EvaluationResult, Op, Rule
 from warden.policy import Policy
+from warden.unicode_safety import DEFAULT_IGNORABLE_RANGES
 
 settings.register_profile(
     "default", max_examples=300, deadline=None, suppress_health_check=[HealthCheck.too_slow]
@@ -370,3 +374,29 @@ def test_disguised_emails_never_pass_a_deny_rule(to: str) -> None:
     )
     if _mail_domain(to) == "evil.com":
         assert not _allowed(rules, "send_email", "to", to)
+
+
+# Any invisible character: every default-ignorable code point, or any control / format one.
+INVISIBLE_CHARS = st.one_of(
+    st.sampled_from(DEFAULT_IGNORABLE_RANGES).flatmap(
+        lambda pair: st.integers(pair[0], pair[1]).map(chr)
+    ),
+    st.characters(categories=["Cc", "Cf"]),
+)
+
+
+@given(st.text(max_size=20), INVISIBLE_CHARS, st.text(max_size=20))
+def test_invisible_characters_are_caught_by_all_three_checks(
+    before: str, hidden: str, after: str
+) -> None:
+    """unicode_safety's promise: the engine, the policy loader and the approval display
+    never disagree about a hidden character, wherever it sits in the text."""
+    text = before + hidden + after
+    rules = _deny_list("t", "x", {"arg": "x", "op": "eq", "value": "anything"})
+    assert not _allowed(rules, "t", "x", text)
+    with pytest.raises(ValidationError):
+        Condition(arg="x", op=Op.EQ, value=text)
+    warnings: list[str] = []
+    shown = _display_safe(text, warnings)
+    assert hidden not in str(shown)
+    assert warnings
